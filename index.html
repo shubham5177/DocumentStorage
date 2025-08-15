@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocuVault - Document Storage & Scanner</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+         :root {
+            --primary-color: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary-color: #f8fafc;
+            --accent-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --background-main: #ffffff;
+            --background-secondary: #f8fafc;
+            --shadow-light: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            --shadow-medium: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-heavy: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            --bernard-font: 'Bernard MT Condensed', 'Inter', sans-serif;
+        }
+        /* Dark Mode Variables */
+        
+        [data-theme="dark"] {
+            --primary-color: #818cf8;
+            --primary-dark: #6366f1;
+            --secondary-color: #1e293b;
+            --accent-color: #34d399;
+            --danger-color: #f87171;
+            --warning-color: #fbbf24;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --background-main: #0f172a;
+            --background-secondary: #1e293b;
+            --shadow-light: 0 1px 3px 0 rgba(0, 0, 0, 0.3);
+            --shadow-medium: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --shadow-heavy: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+        
+        body {
+            font-family: var(--bernard-font);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+        
+        [data-theme="dark"] body {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        }
+        /* Mobile Toggle Button */
+        
+        .mobile-toggle {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: var(--shadow-heavy);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        
+        .mobile-toggle:hover {
+            background: var(--primary-dark);
+            transform: scale(1.1);
+        }
+        /* Theme Toggle Button */
+        
+        .theme-toggle {
+            background: none;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+        
+        .theme-toggle:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        /* Authentication Styles */
+        
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .auth-card {
+            background: var(--background-main);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-heavy);
+            width: 100%;
+            max-width: 400px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .auth-card h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--primary-color);
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            font-family: var(--bernard-font);
+            background: var(--background-main);
+            color: var(--text-primary);
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: var(--bernard-font);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            background: var(--text-secondary);
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .auth-switch {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--text-secondary);
+        }
+        
+        .auth-switch a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .loading-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+        /* Main App Styles */
+        
+        .app-container {
+            display: none;
+            min-height: 100vh;
+            background: var(--background-secondary);
+            transition: all 0.3s ease;
+        }
+        
+        .header {
+            background: var(--background-main);
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            font-family: var(--bernard-font);
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-left: auto;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+        }
+        
+        .logout-btn {
+            padding: 8px 16px;
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: var(--bernard-font);
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        
+        .main-content {
+            display: flex;
+            min-height: calc(100vh - 80px);
+        }
+        
+        .sidebar {
+            width: 280px;
+            background: var(--background-main);
+            box-shadow: var(--shadow-light);
+            padding: 2rem;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+            transform: translateX(0);
+        }
+        
+        .sidebar h3 {
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+        }
+        
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .sidebar-menu a {
+            display: block;
+            padding: 12px 16px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-family: var(--bernard-font);
+        }
+        
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .content-area {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+        }
+        
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: var(--background-main);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .section {
+            background: var(--background-main);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            margin-bottom: 2rem;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .section-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .section-content {
+            padding: 1.5rem;
+        }
+        
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary-color);
+            background: rgba(99, 102, 241, 0.05);
+        }
+        
+        .upload-area.dragover {
+            border-color: var(--primary-color);
+            background: rgba(99, 102, 241, 0.1);
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+        
+        .upload-text {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .btn-secondary {
+            background: var(--background-secondary);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+        
+        .search-filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-family: var(--bernard-font);
+            background: var(--background-main);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .filter-select {
+            padding: 10px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--background-main);
+            color: var(--text-primary);
+            font-family: var(--bernard-font);
+            transition: all 0.3s ease;
+        }
+        
+        .file-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .file-card {
+            background: var(--background-main);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-light);
+            transition: all 0.3s ease;
+        }
+        
+        .file-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .file-icon {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        
+        .file-name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            word-break: break-word;
+            color: var(--text-primary);
+        }
+        
+        .file-meta {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+        
+        .file-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn-icon {
+            padding: 6px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-view {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-rename {
+            background: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-delete {
+            background: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-icon:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        /* Modal Styles */
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+        
+        .modal-content {
+            background: var(--background-main);
+            margin: 2% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90%;
+            overflow-y: auto;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+        
+        .close-btn:hover {
+            color: var(--text-primary);
+        }
+        
+        .camera-container {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        
+        .camera-video {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        
+        .camera-canvas {
+            display: none;
+        }
+        
+        .captured-image {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        
+        .document-viewer {
+            width: 100%;
+            height: 70vh;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+        
+        .error-message {
+            background: #fef2f2;
+            color: var(--danger-color);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+            border: 1px solid var(--danger-color);
+        }
+        
+        [data-theme="dark"] .error-message {
+            background: rgba(248, 113, 113, 0.1);
+        }
+        
+        .success-message {
+            background: #f0fdf4;
+            color: var(--accent-color);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+            border: 1px solid var(--accent-color);
+        }
+        
+        [data-theme="dark"] .success-message {
+            background: rgba(52, 211, 153, 0.1);
+        }
+        /* Mobile Responsive Design */
+        
+        @media (max-width: 768px) {
+            .mobile-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                z-index: 999;
+                transform: translateX(-100%);
+                width: 280px;
+            }
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 998;
+            }
+            .sidebar-overlay.active {
+                display: block;
+            }
+            .content-area {
+                margin-left: 0;
+                width: 100%;
+            }
+            .main-content {
+                flex-direction: column;
+            }
+            .auth-card {
+                margin: 20px;
+                padding: 30px;
+            }
+            .header {
+                padding: 1rem;
+                flex-direction: column;
+                text-align: center;
+            }
+            .header-actions {
+                margin-left: 0;
+                width: 100%;
+                justify-content: center;
+            }
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+            .section-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-filter-bar {
+                flex-direction: column;
+            }
+            .search-input {
+                min-width: auto;
+            }
+            .file-grid {
+                grid-template-columns: 1fr;
+            }
+            .action-buttons {
+                justify-content: center;
+            }
+            .modal-content {
+                margin: 10% auto;
+                width: 95%;
+                padding: 1.5rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .upload-area {
+                padding: 2rem 1rem;
+            }
+            .upload-icon {
+                font-size: 2rem;
+            }
+            .stat-number {
+                font-size: 2rem;
+            }
+            .file-card {
+                padding: 1rem;
+            }
+        }
+        /* Utility Classes */
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .mb-1 {
+            margin-bottom: 0.5rem;
+        }
+        
+        .mb-2 {
+            margin-bottom: 1rem;
+        }
+        
+        .mt-1 {
+            margin-top: 0.5rem;
+        }
+        
+        .mt-2 {
+            margin-top: 1rem;
+        }
+        /* Upload progress indicator */
+        
+        .upload-progress {
+            width: 100%;
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 3px;
+            margin-top: 1rem;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .upload-progress-bar {
+            height: 100%;
+            background: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        /* No files state */
+        
+        .no-files-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+        
+        .no-files-state .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar Overlay for Mobile -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <!-- Mobile Toggle Button -->
+    <button id="mobileToggle" class="mobile-toggle">
+        ☰
+    </button>
+
+    <!-- Authentication Container -->
+    <div id="authContainer" class="auth-container">
+        <div class="auth-card">
+            <!-- Login Form -->
+            <div id="loginForm">
+                <h2>Welcome Back</h2>
+                <div class="error-message" id="loginError"></div>
+                <form id="loginFormElement">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn" id="loginBtn">
+                        <span class="login-btn-text">Log In</span>
+                        <div class="loading-spinner hidden"></div>
+                    </button>
+                </form>
+                <div class="auth-switch">
+                    Don't have an account? <a href="#" id="showSignup">Sign up</a>
+                </div>
+            </div>
+
+            <!-- Signup Form -->
+            <div id="signupForm" class="hidden">
+                <h2>Create Account</h2>
+                <div class="error-message" id="signupError"></div>
+                <form id="signupFormElement">
+                    <div class="form-group">
+                        <label for="signupEmail">Email</label>
+                        <input type="email" id="signupEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupPassword">Password</label>
+                        <input type="password" id="signupPassword" required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input type="password" id="confirmPassword" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn" id="signupBtn">
+                        <span class="signup-btn-text">Sign Up</span>
+                        <div class="loading-spinner hidden"></div>
+                    </button>
+                </form>
+                <div class="auth-switch">
+                    Already have an account? <a href="#" id="showLogin">Log in</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application Container -->
+    <div id="appContainer" class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">📄 DocuVault</div>
+            <div class="header-actions">
+                <button id="themeToggle" class="theme-toggle" title="Toggle Dark Mode">
+                    🌙
+                </button>
+                <div class="user-info">
+                    <span id="userEmail">user@example.com</span>
+                </div>
+                <button id="logoutBtn" class="logout-btn">Logout</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <nav id="sidebar" class="sidebar">
+                <h3>Navigation</h3>
+                <ul class="sidebar-menu">
+                    <li><a href="#dashboard" class="nav-link active" data-section="dashboard">🏠 Dashboard</a></li>
+                    <li><a href="#upload" class="nav-link" data-section="upload">📤 Upload Files</a></li>
+                    <li><a href="#scan" class="nav-link" data-section="scan">📷 Scan Documents</a></li>
+                    <li><a href="#files" class="nav-link" data-section="files">📁 My Files</a></li>
+                </ul>
+            </nav>
+
+            <!-- Content Area -->
+            <main class="content-area">
+                <!-- Dashboard Section -->
+                <div id="dashboard" class="section-content">
+                    <h2 class="section-title mb-2">Dashboard</h2>
+
+                    <!-- Stats Cards -->
+                    <div class="dashboard-stats">
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalFiles">0</div>
+                            <div class="stat-label">Total Files</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="storageUsed">0 MB</div>
+                            <div class="stat-label">Storage Used</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="recentUploads">0</div>
+                            <div class="stat-label">Recent Uploads</div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Files -->
+                    <div class="section">
+                        <div class="section-header">
+                            <h3 class="section-title">Recent Files</h3>
+                        </div>
+                        <div class="section-content">
+                            <div id="recentFilesList" class="file-grid"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Section -->
+                <div id="upload" class="section-content hidden">
+                    <h2 class="section-title mb-2">Upload Documents</h2>
+
+                    <div class="section">
+                        <div class="section-content">
+                            <div class="error-message" id="uploadError"></div>
+                            <div class="success-message" id="uploadSuccess"></div>
+
+                            <div class="upload-area" id="uploadArea">
+                                <div class="upload-icon">📎</div>
+                                <div class="upload-text">
+                                    <p>Drag and drop files here or click to browse</p>
+                                    <p><small>Supports PDF, Images, Word, Excel files</small></p>
+                                </div>
+                                <input type="file" id="fileInput" class="file-input" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx">
+                            </div>
+
+                            <div class="upload-progress" id="uploadProgress">
+                                <div class="upload-progress-bar" id="uploadProgressBar"></div>
+                            </div>
+
+                            <div class="action-buttons">
+                                <button class="btn btn-secondary" onclick="document.getElementById('fileInput').click()">
+                                    Browse Files
+                                </button>
+                            </div>
+
+                            <div class="loading" id="uploadLoading">
+                                <p>Processing files...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scan Section -->
+                <div id="scan" class="section-content hidden">
+                    <h2 class="section-title mb-2">Document Scanner</h2>
+
+                    <div class="section">
+                        <div class="section-content">
+                            <div class="error-message" id="scanError"></div>
+                            <div class="success-message" id="scanSuccess"></div>
+
+                            <div class="camera-container">
+                                <video id="cameraVideo" class="camera-video" autoplay></video>
+                                <canvas id="cameraCanvas" class="camera-canvas"></canvas>
+                                <img id="capturedImage" class="captured-image hidden">
+                            </div>
+
+                            <div class="action-buttons">
+                                <button id="startCameraBtn" class="btn">Start Camera</button>
+                                <button id="captureBtn" class="btn btn-secondary hidden">Capture</button>
+                                <button id="retakeBtn" class="btn btn-secondary hidden">Retake</button>
+                                <button id="saveScannedBtn" class="btn hidden">Save as PDF</button>
+                                <button id="stopCameraBtn" class="btn btn-secondary hidden">Stop Camera</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Files Section -->
+                <div id="files" class="section-content hidden">
+                    <h2 class="section-title mb-2">My Files</h2>
+
+                    <!-- Search and Filter Bar -->
+                    <div class="search-filter-bar">
+                        <input type="text" id="searchInput" class="search-input" placeholder="Search files...">
+                        <select id="typeFilter" class="filter-select">
+                            <option value="">All Types</option>
+                            <option value="pdf">PDF</option>
+                            <option value="image">Images</option>
+                            <option value="document">Documents</option>
+                        </select>
+                        <select id="dateFilter" class="filter-select">
+                            <option value="">All Dates</option>
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                        </select>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-content">
+                            <div class="loading" id="filesLoading">Loading files...</div>
+                            <div id="filesList" class="file-grid"></div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Document Viewer Modal -->
+    <div id="viewerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="viewerTitle">Document Viewer</h3>
+                <button class="close-btn" id="closeViewer">&times;</button>
+            </div>
+            <div class="modal-body">
+                <iframe id="documentViewer" class="document-viewer"></iframe>
+                <img id="imageViewer" class="document-viewer hidden">
+            </div>
+        </div>
+    </div>
+
+    <!-- Rename Modal -->
+    <div id="renameModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Rename File</h3>
+                <button class="close-btn" id="closeRename">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="newFileName">New File Name</label>
+                    <input type="text" id="newFileName" class="search-input">
+                </div>
+                <div class="action-buttons">
+                    <button id="confirmRename" class="btn">Rename</button>
+                    <button id="cancelRename" class="btn btn-secondary">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
+
+    <!-- jsPDF for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+        // Firebase Configuration
+        // Replace with your Firebase config
+        const firebaseConfig = {
+
+            apiKey: "AIzaSyDmA6biyzHbmdzNr_yk5QEgl18LtaxqGTI",
+
+            authDomain: "documentstorage-80a5b.firebaseapp.com",
+
+            projectId: "documentstorage-80a5b",
+
+            storageBucket: "documentstorage-80a5b.firebasestorage.app",
+
+            messagingSenderId: "777136797724",
+
+            appId: "1:777136797724:web:a09a26d248c534ec8c47d9",
+
+            measurementId: "G-CGE78FPW5X"
+
+        };
+
+
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+
+        // Local Storage Keys
+        const STORAGE_KEYS = {
+            USER_FILES: 'docuvault_files_',
+            THEME: 'docuvault_theme'
+        };
+
+        // Global variables
+        let currentUser = null;
+        let allFiles = [];
+        let currentStream = null;
+        let currentFileToRename = null;
+        let currentTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'light';
+
+        // DOM Elements
+        const authContainer = document.getElementById('authContainer');
+        const appContainer = document.getElementById('appContainer');
+        const loginForm = document.getElementById('loginForm');
+        const signupForm = document.getElementById('signupForm');
+        const userEmailSpan = document.getElementById('userEmail');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const mobileToggle = document.getElementById('mobileToggle');
+        const themeToggle = document.getElementById('themeToggle');
+
+        // Navigation elements
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = ['dashboard', 'upload', 'scan', 'files'];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+            initializeTheme();
+        });
+
+        // Initialize application components
+        function initializeApp() {
+            console.log('Initializing DocuVault application...');
+
+            // Firebase Auth state observer
+            auth.onAuthStateChanged((user) => {
+                if (user) {
+                    currentUser = user;
+                    showApp();
+                    loadUserData();
+                } else {
+                    currentUser = null;
+                    showAuth();
+                }
+            });
+        }
+
+        // Initialize theme
+        function initializeTheme() {
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            updateThemeToggleIcon();
+        }
+
+        // Update theme toggle icon
+        function updateThemeToggleIcon() {
+            themeToggle.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+            themeToggle.setAttribute('title', currentTheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode');
+        }
+
+        // Toggle theme
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            localStorage.setItem(STORAGE_KEYS.THEME, currentTheme);
+            updateThemeToggleIcon();
+        }
+
+        // Toggle mobile sidebar
+        function toggleMobileSidebar() {
+            const isOpen = sidebar.classList.contains('mobile-open');
+
+            if (isOpen) {
+                closeMobileSidebar();
+            } else {
+                openMobileSidebar();
+            }
+        }
+
+        // Open mobile sidebar
+        function openMobileSidebar() {
+            sidebar.classList.add('mobile-open');
+            sidebarOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            mobileToggle.textContent = '✕';
+        }
+
+        // Close mobile sidebar
+        function closeMobileSidebar() {
+            sidebar.classList.remove('mobile-open');
+            sidebarOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+            mobileToggle.textContent = '☰';
+        }
+
+        // Setup all event listeners
+        function setupEventListeners() {
+            // Theme toggle
+            themeToggle.addEventListener('click', toggleTheme);
+
+            // Mobile sidebar toggle
+            mobileToggle.addEventListener('click', toggleMobileSidebar);
+            sidebarOverlay.addEventListener('click', closeMobileSidebar);
+
+            // Auth form switches
+            document.getElementById('showSignup').addEventListener('click', (e) => {
+                e.preventDefault();
+                showSignupForm();
+            });
+
+            document.getElementById('showLogin').addEventListener('click', (e) => {
+                e.preventDefault();
+                showLoginForm();
+            });
+
+            // Form submissions
+            document.getElementById('loginFormElement').addEventListener('submit', handleLogin);
+            document.getElementById('signupFormElement').addEventListener('submit', handleSignup);
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+
+            // Navigation
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const section = link.dataset.section;
+                    showSection(section);
+                    closeMobileSidebar(); // Close sidebar on mobile when navigating
+                });
+            });
+
+            // File upload
+            const fileInput = document.getElementById('fileInput');
+            const uploadArea = document.getElementById('uploadArea');
+
+            fileInput.addEventListener('change', handleFileUpload);
+            uploadArea.addEventListener('click', () => fileInput.click());
+
+            // Drag and drop
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                fileInput.files = e.dataTransfer.files;
+                handleFileUpload({
+                    target: {
+                        files: e.dataTransfer.files
+                    }
+                });
+            });
+
+            // Camera controls
+            document.getElementById('startCameraBtn').addEventListener('click', startCamera);
+            document.getElementById('captureBtn').addEventListener('click', captureImage);
+            document.getElementById('retakeBtn').addEventListener('click', retakeImage);
+            document.getElementById('saveScannedBtn').addEventListener('click', saveScannedDocument);
+            document.getElementById('stopCameraBtn').addEventListener('click', stopCamera);
+
+            // Search and filter
+            document.getElementById('searchInput').addEventListener('input', filterFiles);
+            document.getElementById('typeFilter').addEventListener('change', filterFiles);
+            document.getElementById('dateFilter').addEventListener('change', filterFiles);
+
+            // Modal controls
+            document.getElementById('closeViewer').addEventListener('click', closeModal);
+            document.getElementById('closeRename').addEventListener('click', closeModal);
+            document.getElementById('confirmRename').addEventListener('click', confirmRename);
+            document.getElementById('cancelRename').addEventListener('click', closeModal);
+
+            // Close modals when clicking outside
+            window.addEventListener('click', (e) => {
+                const modals = document.querySelectorAll('.modal');
+                modals.forEach(modal => {
+                    if (e.target === modal) {
+                        closeModal();
+                    }
+                });
+            });
+
+            // Handle window resize
+            window.addEventListener('resize', () => {
+                if (window.innerWidth > 768) {
+                    closeMobileSidebar();
+                }
+            });
+        }
+
+        // User Files Management (using user UID as key)
+        function getUserFiles(uid) {
+            return JSON.parse(localStorage.getItem(STORAGE_KEYS.USER_FILES + uid) || '[]');
+        }
+
+        function saveUserFiles(uid, files) {
+            localStorage.setItem(STORAGE_KEYS.USER_FILES + uid, JSON.stringify(files));
+        }
+
+        // Show authentication forms
+        function showAuth() {
+            authContainer.style.display = 'flex';
+            appContainer.style.display = 'none';
+            closeMobileSidebar();
+        }
+
+        // Show main application
+        function showApp() {
+            authContainer.style.display = 'none';
+            appContainer.style.display = 'block';
+            userEmailSpan.textContent = currentUser.email;
+            showSection('dashboard');
+        }
+
+        // Switch between login and signup forms
+        function showSignupForm() {
+            loginForm.classList.add('hidden');
+            signupForm.classList.remove('hidden');
+            clearErrors();
+        }
+
+        function showLoginForm() {
+            signupForm.classList.add('hidden');
+            loginForm.classList.remove('hidden');
+            clearErrors();
+        }
+
+        // Handle user login with Firebase
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const errorElement = document.getElementById('loginError');
+            const loginBtn = document.getElementById('loginBtn');
+            const btnText = document.querySelector('.login-btn-text');
+            const spinner = loginBtn.querySelector('.loading-spinner');
+
+            // Show loading state
+            loginBtn.disabled = true;
+            btnText.classList.add('hidden');
+            spinner.classList.remove('hidden');
+            hideMessages();
+
+            try {
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                // User is automatically handled by onAuthStateChanged
+                console.log('Login successful:', userCredential.user.email);
+            } catch (error) {
+                console.error('Login error:', error);
+                showError(errorElement, getFirebaseErrorMessage(error.code));
+            } finally {
+                // Reset loading state
+                loginBtn.disabled = false;
+                btnText.classList.remove('hidden');
+                spinner.classList.add('hidden');
+            }
+        }
+
+        // Handle user signup with Firebase
+        async function handleSignup(e) {
+            e.preventDefault();
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const errorElement = document.getElementById('signupError');
+            const signupBtn = document.getElementById('signupBtn');
+            const btnText = document.querySelector('.signup-btn-text');
+            const spinner = signupBtn.querySelector('.loading-spinner');
+
+            if (password !== confirmPassword) {
+                showError(errorElement, 'Passwords do not match');
+                return;
+            }
+
+            // Show loading state
+            signupBtn.disabled = true;
+            btnText.classList.add('hidden');
+            spinner.classList.remove('hidden');
+            hideMessages();
+
+            try {
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                // User is automatically handled by onAuthStateChanged
+                console.log('Signup successful:', userCredential.user.email);
+            } catch (error) {
+                console.error('Signup error:', error);
+                showError(errorElement, getFirebaseErrorMessage(error.code));
+            } finally {
+                // Reset loading state
+                signupBtn.disabled = false;
+                btnText.classList.remove('hidden');
+                spinner.classList.add('hidden');
+            }
+        }
+
+        // Handle user logout
+        async function handleLogout() {
+            try {
+                await auth.signOut();
+                // User state is automatically handled by onAuthStateChanged
+
+                // Cleanup
+                allFiles = [];
+                if (currentStream) {
+                    currentStream.getTracks().forEach(track => track.stop());
+                    currentStream = null;
+                }
+                closeMobileSidebar();
+
+                console.log('Logout successful');
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+        }
+
+        // Get user-friendly Firebase error messages
+        function getFirebaseErrorMessage(errorCode) {
+            switch (errorCode) {
+                case 'auth/user-not-found':
+                    return 'No account found with this email address';
+                case 'auth/wrong-password':
+                    return 'Invalid password';
+                case 'auth/email-already-in-use':
+                    return 'An account with this email already exists';
+                case 'auth/weak-password':
+                    return 'Password should be at least 6 characters';
+                case 'auth/invalid-email':
+                    return 'Please enter a valid email address';
+                case 'auth/too-many-requests':
+                    return 'Too many failed attempts. Please try again later';
+                case 'auth/network-request-failed':
+                    return 'Network error. Please check your connection';
+                default:
+                    return 'Authentication error. Please try again';
+            }
+        }
+
+        // Navigation between sections
+        function showSection(sectionName) {
+            // Update active nav link
+            navLinks.forEach(link => {
+                link.classList.toggle('active', link.dataset.section === sectionName);
+            });
+
+            // Show/hide sections
+            sections.forEach(section => {
+                const element = document.getElementById(section);
+                element.classList.toggle('hidden', section !== sectionName);
+            });
+
+            // Load section-specific data
+            if (sectionName === 'files') {
+                loadFiles();
+            } else if (sectionName === 'dashboard') {
+                updateDashboard();
+            }
+        }
+
+        // Load user data and update dashboard
+        function loadUserData() {
+            if (!currentUser) return;
+
+            allFiles = getUserFiles(currentUser.uid);
+            updateDashboard();
+        }
+
+        // Update dashboard statistics
+        function updateDashboard() {
+            const totalFiles = allFiles.length;
+            const totalSize = allFiles.reduce((sum, file) => sum + (file.size || 0), 0);
+            const sizeInMB = (totalSize / (1024 * 1024)).toFixed(1);
+
+            const oneWeekAgo = new Date();
+            oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+            const recentFiles = allFiles.filter(file => {
+                const uploadDate = new Date(file.uploadDate);
+                return uploadDate >= oneWeekAgo;
+            });
+
+            document.getElementById('totalFiles').textContent = totalFiles;
+            document.getElementById('storageUsed').textContent = `${sizeInMB} MB`;
+            document.getElementById('recentUploads').textContent = recentFiles.length;
+
+            // Show recent files
+            displayRecentFiles(recentFiles.slice(0, 6));
+        }
+
+        // Display recent files in dashboard
+        function displayRecentFiles(files) {
+            const container = document.getElementById('recentFilesList');
+            container.innerHTML = '';
+
+            if (files.length === 0) {
+                container.innerHTML = `
+                    <div class="no-files-state">
+                        <div class="icon">📄</div>
+                        <p>No recent files</p>
+                        <p><small>Upload or scan documents to get started</small></p>
+                    </div>
+                `;
+                return;
+            }
+
+            files.forEach(file => {
+                const fileCard = createFileCard(file);
+                container.appendChild(fileCard);
+            });
+        }
+
+        // Handle file upload with progress
+        function handleFileUpload(e) {
+            const files = Array.from(e.target.files);
+            if (files.length === 0) return;
+
+            const uploadError = document.getElementById('uploadError');
+            const uploadSuccess = document.getElementById('uploadSuccess');
+            const uploadLoading = document.getElementById('uploadLoading');
+            const uploadProgress = document.getElementById('uploadProgress');
+            const uploadProgressBar = document.getElementById('uploadProgressBar');
+
+            hideMessages();
+            uploadLoading.style.display = 'block';
+            uploadProgress.style.display = 'block';
+
+            // Simulate processing time
+            let processedFiles = 0;
+
+            files.forEach((file, index) => {
+                setTimeout(() => {
+                    processFile(file);
+                    processedFiles++;
+
+                    // Update progress
+                    const progress = (processedFiles / files.length) * 100;
+                    uploadProgressBar.style.width = `${progress}%`;
+
+                    if (processedFiles === files.length) {
+                        // All files processed
+                        setTimeout(() => {
+                            uploadLoading.style.display = 'none';
+                            uploadProgress.style.display = 'none';
+                            uploadProgressBar.style.width = '0%';
+
+                            showSuccess(uploadSuccess, `${files.length} file(s) uploaded successfully!`);
+                            loadUserData();
+
+                            // Clear the input
+                            e.target.value = '';
+                        }, 500);
+                    }
+                }, index * 200); // Stagger the processing
+            });
+        }
+
+        // Process and store file locally
+        function processFile(file) {
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                const fileData = {
+                    id: generateId(),
+                    name: file.name,
+                    originalName: file.name,
+                    size: file.size,
+                    type: file.type,
+                    content: e.target.result, // Base64 data URL
+                    uploadDate: new Date().toISOString(),
+                    tags: []
+                };
+
+                allFiles.unshift(fileData); // Add to beginning of array
+                saveUserFiles(currentUser.uid, allFiles);
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        // Generate unique ID
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        // Camera functionality
+        async function startCamera() {
+            const video = document.getElementById('cameraVideo');
+            const startBtn = document.getElementById('startCameraBtn');
+            const captureBtn = document.getElementById('captureBtn');
+            const stopBtn = document.getElementById('stopCameraBtn');
+            const scanError = document.getElementById('scanError');
+
+            try {
+                currentStream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: {
+                            ideal: 1280
+                        },
+                        height: {
+                            ideal: 720
+                        },
+                        facingMode: 'environment' // Use back camera on mobile
+                    }
+                });
+                video.srcObject = currentStream;
+
+                startBtn.classList.add('hidden');
+                captureBtn.classList.remove('hidden');
+                stopBtn.classList.remove('hidden');
+                hideMessages();
+            } catch (error) {
+                showError(scanError, 'Error accessing camera: ' + error.message);
+            }
+        }
+
+        // Capture image from camera
+        function captureImage() {
+            const video = document.getElementById('cameraVideo');
+            const canvas = document.getElementById('cameraCanvas');
+            const capturedImage = document.getElementById('capturedImage');
+            const captureBtn = document.getElementById('captureBtn');
+            const retakeBtn = document.getElementById('retakeBtn');
+            const saveBtn = document.getElementById('saveScannedBtn');
+
+            // Set canvas dimensions to match video
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+
+            // Draw current frame to canvas
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0);
+
+            // Convert canvas to image and display
+            const imageDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+            capturedImage.src = imageDataUrl;
+            capturedImage.classList.remove('hidden');
+
+            // Hide video, show controls
+            video.style.display = 'none';
+            captureBtn.classList.add('hidden');
+            retakeBtn.classList.remove('hidden');
+            saveBtn.classList.remove('hidden');
+        }
+
+        // Retake image
+        function retakeImage() {
+            const video = document.getElementById('cameraVideo');
+            const capturedImage = document.getElementById('capturedImage');
+            const captureBtn = document.getElementById('captureBtn');
+            const retakeBtn = document.getElementById('retakeBtn');
+            const saveBtn = document.getElementById('saveScannedBtn');
+
+            video.style.display = 'block';
+            capturedImage.classList.add('hidden');
+
+            captureBtn.classList.remove('hidden');
+            retakeBtn.classList.add('hidden');
+            saveBtn.classList.add('hidden');
+        }
+
+        // Save scanned document as PDF
+        function saveScannedDocument() {
+            const canvas = document.getElementById('cameraCanvas');
+            const scanSuccess = document.getElementById('scanSuccess');
+            const scanError = document.getElementById('scanError');
+
+            try {
+                // Create PDF with jsPDF
+                const {
+                    jsPDF
+                } = window.jspdf;
+                const pdf = new jsPDF();
+
+                // Calculate dimensions to fit page
+                const imgWidth = 190; // A4 width minus margins
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+                // Add image to PDF
+                const imageData = canvas.toDataURL('image/jpeg', 0.8);
+                pdf.addImage(imageData, 'JPEG', 10, 10, imgWidth, imgHeight);
+
+                // Convert PDF to blob then to base64
+                const pdfBlob = pdf.output('blob');
+                const reader = new FileReader();
+
+                reader.onload = function(e) {
+                    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+                    const fileName = `scanned-document-${timestamp}.pdf`;
+
+                    const fileData = {
+                        id: generateId(),
+                        name: fileName,
+                        originalName: fileName,
+                        size: pdfBlob.size,
+                        type: 'application/pdf',
+                        content: e.target.result, // Base64 data URL
+                        uploadDate: new Date().toISOString(),
+                        tags: ['scanned']
+                    };
+
+                    allFiles.unshift(fileData);
+                    saveUserFiles(currentUser.uid, allFiles);
+
+                    showSuccess(scanSuccess, 'Scanned document saved successfully!');
+                    loadUserData();
+
+                    // Reset camera state
+                    stopCamera();
+                };
+
+                reader.readAsDataURL(pdfBlob);
+            } catch (error) {
+                showError(scanError, 'Error saving scanned document: ' + error.message);
+            }
+        }
+
+        // Stop camera
+        function stopCamera() {
+            const video = document.getElementById('cameraVideo');
+            const capturedImage = document.getElementById('capturedImage');
+            const startBtn = document.getElementById('startCameraBtn');
+            const captureBtn = document.getElementById('captureBtn');
+            const retakeBtn = document.getElementById('retakeBtn');
+            const saveBtn = document.getElementById('saveScannedBtn');
+            const stopBtn = document.getElementById('stopCameraBtn');
+
+            if (currentStream) {
+                currentStream.getTracks().forEach(track => track.stop());
+                currentStream = null;
+            }
+
+            video.srcObject = null;
+            video.style.display = 'block';
+            capturedImage.classList.add('hidden');
+
+            startBtn.classList.remove('hidden');
+            captureBtn.classList.add('hidden');
+            retakeBtn.classList.add('hidden');
+            saveBtn.classList.add('hidden');
+            stopBtn.classList.add('hidden');
+        }
+
+        // Load and display files
+        function loadFiles() {
+            const filesLoading = document.getElementById('filesLoading');
+            const filesList = document.getElementById('filesList');
+
+            filesLoading.style.display = 'block';
+            filesList.innerHTML = '';
+
+            // Simulate loading time
+            setTimeout(() => {
+                allFiles = getUserFiles(currentUser.uid);
+                displayFiles(allFiles);
+                filesLoading.style.display = 'none';
+            }, 300);
+        }
+
+        // Display files in grid
+        function displayFiles(files) {
+            const container = document.getElementById('filesList');
+            container.innerHTML = '';
+
+            if (files.length === 0) {
+                container.innerHTML = `
+                    <div class="no-files-state">
+                        <div class="icon">📁</div>
+                        <p>No files found</p>
+                        <p><small>Upload some documents to get started</small></p>
+                    </div>
+                `;
+                return;
+            }
+
+            files.forEach(file => {
+                const fileCard = createFileCard(file);
+                container.appendChild(fileCard);
+            });
+        }
+
+        // Create file card element
+        function createFileCard(file) {
+            const card = document.createElement('div');
+            card.className = 'file-card';
+
+            const fileIcon = getFileIcon(file.type);
+            const uploadDate = new Date(file.uploadDate).toLocaleDateString();
+            const fileSize = formatFileSize(file.size);
+
+            card.innerHTML = `
+                <div class="file-icon">${fileIcon}</div>
+                <div class="file-name">${file.name}</div>
+                <div class="file-meta">${uploadDate} • ${fileSize}</div>
+                <div class="file-actions">
+                    <button class="btn-icon btn-view" onclick="viewFile('${file.id}')">👁️ View</button>
+                    <button class="btn-icon btn-rename" onclick="renameFile('${file.id}')">✏️ Rename</button>
+                    <button class="btn-icon btn-delete" onclick="deleteFile('${file.id}')">🗑️ Delete</button>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // Get appropriate icon for file type
+        function getFileIcon(fileType) {
+            if (!fileType) return '📄';
+
+            if (fileType.includes('pdf')) return '📕';
+            if (fileType.includes('image')) return '🖼️';
+            if (fileType.includes('word') || fileType.includes('document')) return '📝';
+            if (fileType.includes('excel') || fileType.includes('spreadsheet')) return '📊';
+
+            return '📄';
+        }
+
+        // Format file size for display
+        function formatFileSize(bytes) {
+            if (!bytes) return '0 B';
+
+            const units = ['B', 'KB', 'MB', 'GB'];
+            let size = bytes;
+            let unitIndex = 0;
+
+            while (size >= 1024 && unitIndex < units.length - 1) {
+                size /= 1024;
+                unitIndex++;
+            }
+
+            return `${size.toFixed(1)} ${units[unitIndex]}`;
+        }
+
+        // View file in modal
+        function viewFile(fileId) {
+            const file = allFiles.find(f => f.id === fileId);
+            if (!file) return;
+
+            const modal = document.getElementById('viewerModal');
+            const title = document.getElementById('viewerTitle');
+            const documentViewer = document.getElementById('documentViewer');
+            const imageViewer = document.getElementById('imageViewer');
+
+            title.textContent = file.name;
+            modal.style.display = 'block';
+
+            if (file.type.includes('image')) {
+                documentViewer.classList.add('hidden');
+                imageViewer.classList.remove('hidden');
+                imageViewer.src = file.content;
+            } else {
+                imageViewer.classList.add('hidden');
+                documentViewer.classList.remove('hidden');
+                documentViewer.src = file.content;
+            }
+        }
+
+        // Rename file
+        function renameFile(fileId) {
+            const file = allFiles.find(f => f.id === fileId);
+            if (!file) return;
+
+            currentFileToRename = fileId;
+            const modal = document.getElementById('renameModal');
+            const input = document.getElementById('newFileName');
+
+            input.value = file.name;
+            modal.style.display = 'block';
+            input.focus();
+        }
+
+        // Confirm rename operation
+        function confirmRename() {
+            const newName = document.getElementById('newFileName').value.trim();
+            if (!newName || !currentFileToRename) return;
+
+            const fileIndex = allFiles.findIndex(f => f.id === currentFileToRename);
+            if (fileIndex !== -1) {
+                allFiles[fileIndex].name = newName;
+                saveUserFiles(currentUser.email, allFiles);
+
+                loadUserData();
+                loadFiles();
+                closeModal();
+            }
+        }
+
+        // Delete file
+        function deleteFile(fileId) {
+            if (!confirm('Are you sure you want to delete this file?')) return;
+
+            const fileIndex = allFiles.findIndex(f => f.id === fileId);
+            if (fileIndex !== -1) {
+                allFiles.splice(fileIndex, 1);
+                saveUserFiles(currentUser.email, allFiles);
+
+                loadUserData();
+                loadFiles();
+            }
+        }
+
+        // Filter files based on search and filters
+        function filterFiles() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const typeFilter = document.getElementById('typeFilter').value;
+            const dateFilter = document.getElementById('dateFilter').value;
+
+            let filteredFiles = allFiles.filter(file => {
+                // Search filter
+                const matchesSearch = file.name.toLowerCase().includes(searchTerm);
+
+                // Type filter
+                let matchesType = true;
+                if (typeFilter) {
+                    switch (typeFilter) {
+                        case 'pdf':
+                            matchesType = file.type.includes('pdf');
+                            break;
+                        case 'image':
+                            matchesType = file.type.includes('image');
+                            break;
+                        case 'document':
+                            matchesType = file.type.includes('word') || file.type.includes('document');
+                            break;
+                    }
+                }
+
+                // Date filter
+                let matchesDate = true;
+                if (dateFilter) {
+                    const uploadDate = new Date(file.uploadDate);
+                    const now = new Date();
+
+                    switch (dateFilter) {
+                        case 'today':
+                            matchesDate = uploadDate.toDateString() === now.toDateString();
+                            break;
+                        case 'week':
+                            const weekAgo = new Date();
+                            weekAgo.setDate(now.getDate() - 7);
+                            matchesDate = uploadDate >= weekAgo;
+                            break;
+                        case 'month':
+                            const monthAgo = new Date();
+                            monthAgo.setMonth(now.getMonth() - 1);
+                            matchesDate = uploadDate >= monthAgo;
+                            break;
+                    }
+                }
+
+                return matchesSearch && matchesType && matchesDate;
+            });
+
+            displayFiles(filteredFiles);
+        }
+
+        // Close modal
+        function closeModal() {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                modal.style.display = 'none';
+            });
+            currentFileToRename = null;
+        }
+
+        // Utility functions for messages
+        function showError(element, message) {
+            element.textContent = message;
+            element.style.display = 'block';
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 5000);
+        }
+
+        function showSuccess(element, message) {
+            element.textContent = message;
+            element.style.display = 'block';
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 5000);
+        }
+
+        function hideMessages() {
+            const messages = document.querySelectorAll('.error-message, .success-message');
+            messages.forEach(msg => {
+                msg.style.display = 'none';
+            });
+        }
+
+        function clearErrors() {
+            hideMessages();
+        }
+
+        // Make functions globally available
+        window.viewFile = viewFile;
+        window.renameFile = renameFile;
+        window.deleteFile = deleteFile;
+
+        // Initialize when DOM is loaded
+        console.log('DocuVault application loaded successfully');
+    </script>
+</body>
+
+</html>
